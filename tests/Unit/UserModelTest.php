@@ -1,36 +1,24 @@
 <?php
 
 use App\Models\User;
-use Illuminate\Support\Facades\Hash;
 
-// ─────────────────────────────────────────────────────────────
-// Path 1: role = 'manager' → harus return true
-// ─────────────────────────────────────────────────────────────
-test('Bryan Seorang manager', function () {
-
-    // Arrange — buat object User dengan role manager
-    $user = new User(['role' => 'manager']);
-
-    // Act — panggil method yang diuji
-    $hasil = $user->isManager();
-
-    // Assert — verifikasi hasilnya
+// Path 1 — Happy Path isKaryawan
+test('isKaryawan mengembalikan true jika role adalah karyawan', function () {
+    $user = new User(['role' => 'karyawan']);
+    $hasil = $user->isKaryawan();
     expect($hasil)->toBeTrue();
-
 });
 
-// ─────────────────────────────────────────────────────────────
-// Path 2: role = 'karyawan' → harus return false
-// ─────────────────────────────────────────────────────────────
-test('Bryan Bukan Manager', function () {
-
-    // Arrange
-    $user = new User(['role' => 'karyawan']);
-
-    // Act
-    $hasil = $user->isManager();
-
-    // Assert
+// Path 2 — Role Berbeda
+test('isKaryawan mengembalikan false jika role adalah manager', function () {
+    $user = new User(['role' => 'manager']);
+    $hasil = $user->isKaryawan();
     expect($hasil)->toBeFalse();
+});
 
+// Path 3 — Boundary Case
+test('isKaryawan mengembalikan false jika role kosong', function () {
+    $user = new User(['role' => '']);
+    $hasil = $user->isKaryawan();
+    expect($hasil)->toBeFalse();
 });

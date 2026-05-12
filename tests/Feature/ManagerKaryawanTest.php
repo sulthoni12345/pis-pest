@@ -3,6 +3,7 @@
 use App\Models\Karyawan;
 
 test('manager bisa melihat daftar semua karyawan', function () {
+    $this->withoutVite();
     $manager = buatManager();
     buatKaryawan();
 
@@ -13,6 +14,7 @@ test('manager bisa melihat daftar semua karyawan', function () {
 });
 
 test('manager bisa melihat halaman tambah karyawan', function () {
+    $this->withoutVite();
     $manager = buatManager();
 
     $response = $this->actingAs($manager)->get('/karyawan/create');
@@ -21,6 +23,7 @@ test('manager bisa melihat halaman tambah karyawan', function () {
 });
 
 test('manager bisa menambah karyawan baru', function () {
+    $this->withoutVite();
     $manager = buatManager();
 
     $response = $this->actingAs($manager)->post('/karyawan', [
@@ -38,15 +41,19 @@ test('manager bisa menambah karyawan baru', function () {
 });
 
 test('tambah karyawan gagal jika email sudah terdaftar', function () {
+    $this->withoutVite();
     $manager = buatManager();
+
+    // Email ini sudah ada di tabel users karena buatKaryawan() membuatnya
     buatKaryawan();
 
     $response = $this->actingAs($manager)->post('/karyawan', [
         'name'          => 'Duplikat',
-        'email'         => 'karyawan@test.com',
+        'email'         => 'karyawan.data@test.com', // email yang sama dengan buatKaryawan()
         'password'      => 'password123',
-        'jabatan'       => 'Developer',
+        'jabatan'       => 'Staff',
         'departemen'    => 'IT',
+        'no_telepon'    => '08123456789',
         'tanggal_masuk' => '2024-01-01',
     ]);
 
@@ -54,6 +61,7 @@ test('tambah karyawan gagal jika email sudah terdaftar', function () {
 });
 
 test('manager bisa mengedit data karyawan', function () {
+    $this->withoutVite();
     $manager  = buatManager();
     buatKaryawan();
     $karyawan = Karyawan::first();
@@ -70,6 +78,7 @@ test('manager bisa mengedit data karyawan', function () {
 });
 
 test('manager bisa menghapus karyawan', function () {
+    $this->withoutVite();
     $manager  = buatManager();
     buatKaryawan();
     $karyawan = Karyawan::first();

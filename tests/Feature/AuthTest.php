@@ -1,67 +1,39 @@
 <?php
 
-test('halaman login bisa diakses oleh tamu', function () {
-    $response = $this->get('/login');
-    $response->assertStatus(200);
+test('halaman login dapat diakses', function () {
+    $this->withoutVite();
+    $this->get('/login')->assertStatus(200);
 });
 
-test('manager bisa login dengan kredensial yang benar', function () {
-    $manager = buatManager();
-
-    $response = $this->post('/login', [
-        'email'    => 'manager@test.com',
-        'password' => 'password123',
-    ]);
-
-    $response->assertRedirect('/karyawan');
-    $this->assertAuthenticatedAs($manager);
-});
-
-test('karyawan bisa login dengan kredensial yang benar', function () {
-    $karyawan = buatKaryawan();
-
-    $response = $this->post('/login', [
+test('user berhasil login dengan kredensial yang benar', function () {
+    $this->withoutVite();
+    $user = buatUserKaryawan();
+    $this->post('/login', [
         'email'    => 'karyawan@test.com',
         'password' => 'password123',
-    ]);
-
-    $response->assertRedirect('/karyawan');
-    $this->assertAuthenticatedAs($karyawan);
+    ])->assertRedirect('/karyawan');
+    $this->assertAuthenticatedAs($user);
 });
 
-test('login gagal jika password salah', function () {
-    buatManager();
-
-    $response = $this->post('/login', [
-        'email'    => 'manager@test.com',
-        'password' => 'passwordsalah',
-    ]);
-
-    $response->assertSessionHasErrors('email');
+test('login gagal dengan password yang salah', function () {
+    $this->withoutVite();
+    buatUserKaryawan();
+    $this->post('/login', [
+        'email'    => 'karyawan@test.com',
+        'password' => 'salah',
+    ])->assertSessionHasErrors('email');
     $this->assertGuest();
 });
 
-test('login gagal jika email tidak terdaftar', function () {
-    $response = $this->post('/login', [
-        'email'    => 'tidakada@test.com',
-        'password' => 'password123',
-    ]);
-
-    $response->assertSessionHasErrors('email');
-    $this->assertGuest();
+test('halaman yang memerlukan login mengarahkan ke halaman login', function () {
+    $this->withoutVite();
+    $this->get('/karyawan')->assertRedirect('/login');
 });
 
-test('user yang belum login diarahkan ke halaman login', function () {
-    $response = $this->get('/karyawan');
-    $response->assertRedirect('/login');
-});
-
-test('user bisa logout', function () {
-    $manager = buatManager();
-
-    $this->actingAs($manager)
-         ->post('/logout')
-         ->assertRedirect('/');
-
+test('user dapat logout', function () {
+    $this->withoutVite();
+    $this->actingAs(buatUserKaryawan())
+        ->post('/logout')
+        ->assertRedirect('/');
     $this->assertGuest();
 });

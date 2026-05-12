@@ -1,76 +1,58 @@
 <?php
 
+use App\Models\User;
+use App\Models\Karyawan;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
-/*
-|--------------------------------------------------------------------------
-| Test Case
-|--------------------------------------------------------------------------
-|
-| The closure you provide to your test functions is always bound to a specific PHPUnit test
-| case class. By default, that class is "PHPUnit\Framework\TestCase". Of course, you may
-| need to change it using the "pest()" function to bind different classes or traits.
-|
-*/
-
 pest()->extend(TestCase::class)
- // ->use(RefreshDatabase::class)
+    ->beforeEach(fn () => $this->withoutVite())
     ->in('Feature');
 
-/*
-|--------------------------------------------------------------------------
-| Expectations
-|--------------------------------------------------------------------------
-|
-| When you're writing tests, you often need to check that values meet certain conditions. The
-| "expect()" function gives you access to a set of "expectations" methods that you can use
-| to assert different things. Of course, you may extend the Expectation API at any time.
-|
-*/
+uses(RefreshDatabase::class)->in('Feature', 'Unit');
 
-expect()->extend('toBeOne', function () {
-    return $this->toBe(1);
-});
-
-/*
-|--------------------------------------------------------------------------
-| Functions
-|--------------------------------------------------------------------------
-|
-| While Pest is very powerful out-of-the-box, you may have some testing code specific to your
-| project that you don't want to repeat in every file. Here you can also expose helpers as
-| global functions to help you to reduce the number of lines of code in your test files.
-|
-*/
-
-function buatManager()
+function buatUserManager(): User
 {
     return User::create([
-        'name' => 'Manager Test',
-        'email' => 'manager@test.com',
+        'name'     => 'Manager Test',
+        'email'    => 'manager@test.com',
         'password' => Hash::make('password123'),
-        'role'     => 'manager'
+        'role'     => 'manager',
     ]);
 }
 
-function buatKaryawan(string $nama = 'Karyawan Test', string $email = 'karyawan@test.com'): User
+function buatUserKaryawan(): User
+{
+    return User::create([
+        'name'     => 'Karyawan Test',
+        'email'    => 'karyawan@test.com',
+        'password' => Hash::make('password123'),
+        'role'     => 'karyawan',
+    ]);
+}
+
+// alias yang dipakai ManagerKaryawanTest
+function buatManager(): User
+{
+    return buatUserManager();
+}
+
+function buatKaryawan(): Karyawan
 {
     $user = User::create([
-        'name'     => $nama,
-        'email'    => $email,
+        'name'     => 'Karyawan Test',
+        'email'    => 'karyawan.data@test.com',
         'password' => Hash::make('password123'),
         'role'     => 'karyawan',
     ]);
 
-    Karyawan::create([
-        'user_id'        => $user->id,
-        'nama'           => $nama,
-        'jabatan'        => 'Developer',
-        'departemen'     => 'IT',
-        'no_telepon'     => '08123456789',
-        'tanggal_masuk'  => '2023-01-01',
+    return Karyawan::create([
+        'user_id'       => $user->id,
+        'nama'          => 'Karyawan Test',
+        'jabatan'       => 'Staff',
+        'departemen'    => 'IT',
+        'no_telepon'    => '08123456789',
+        'tanggal_masuk' => '2024-01-01',
     ]);
-
-    return $user;
 }
